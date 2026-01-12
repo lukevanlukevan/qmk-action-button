@@ -154,7 +154,7 @@ async function activate(context) {
 		})
 	})
 
-	let compileCommand = vscode.commands.registerCommand("qmk-action-button.compile", async function () {
+	let compileCommand = vscode.commands.registerCommand("qmk-action-button.compile", async function (compileType) {
 		let activeEditor = vscode.window.activeTextEditor
 		if (!activeEditor) {
 			return
@@ -165,6 +165,10 @@ async function activate(context) {
 		let [boardName, keymapName] = await getBoardInfo(filePath)
 
 		let extraArgs = await getExtraArgs("compileExtra")
+
+		if (compileType === "compiledb") {
+			extraArgs === "" ? extraArgs = "--compiledb" : extraArgs += " --compiledb"
+		}
 
 		if (boardName === "" || keymapName === "") {
 			vscode.window.showErrorMessage("Could not find keymap. Open file in keymap directory.")
@@ -225,6 +229,9 @@ async function activate(context) {
 		let commandList = ["QMK Compile", "QMK Flash"]
 
 		let s = vscode.workspace.getConfiguration("qmkActionButton")
+		if (s.get("compileDatabase") === true) {
+			commandList.push("QMK Compile Database")
+		}
 		if (s.get("showSplit") === true) {
 			commandList.push("QMK Flash - Left")
 			commandList.push("QMK Flash - Right")
@@ -236,6 +243,9 @@ async function activate(context) {
 			switch (selection) {
 				case "QMK Compile":
 					await vscode.commands.executeCommand("qmk-action-button.compile")
+					break
+				case "QMK Compile Database":
+					await vscode.commands.executeCommand("qmk-action-button.compile", "compiledb")
 					break
 				case "QMK Flash":
 					await vscode.commands.executeCommand("qmk-action-button.flash")
