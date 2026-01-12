@@ -45,6 +45,11 @@
 						"default": "",
 						"description": "Command to append to flash command. Useful for adding extra arguments."
 					},
+					"qmkActionButton.compileDatabase": {
+						"type": "boolean",
+						"default": false,
+						"description": "Show option to compile the compilation database for the QMK compile and flash commands."
+					},
 					"qmkActionButton.showSplit": {
 						"type": "boolean",
 						"default": false,
