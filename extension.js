@@ -7,7 +7,7 @@ async function getBoardInfo(filePath) {
 
 	let inKeymap = false
 	let boardName = ""
-	let keymapName
+	let keymapName = ""
 
 	let kbindex = -1
 	let kmindex = -1
@@ -22,25 +22,31 @@ async function getBoardInfo(filePath) {
 
 	let boardPath = splitpath.slice(0, kmindex).join(sep) + sep + "keymaps"
 
-	boardName = splitpath.slice(kbindex + 1, kmindex).join("/")
+	if (kbindex > 0) {
+		boardName = splitpath.slice(kbindex + 1, kmindex).join("/")
 
-	keymapName = splitpath[kmindex + 1]
+		if (kmindex > kbindex) {
+			keymapName = splitpath[kmindex + 1]
+		}		
+	}
 
-	if (!inKeymap) {
-		const folders = fs
-			.readdirSync(boardPath, { withFileTypes: true })
-			.filter((dirent) => dirent.isDirectory())
-			.map((dirent) => dirent.name)
+	if (vscode.workspace.getConfiguration("qmkActionButton").get("unknownParamBehavior") === "Ask") {
+		if (!inKeymap) {
+			const folders = fs
+				.readdirSync(boardPath, { withFileTypes: true })
+				.filter((dirent) => dirent.isDirectory())
+				.map((dirent) => dirent.name)
 
-		if (folders.length === 1) {
-			return [boardName, folders[0]]
+			if (folders.length === 1) {
+				return [boardName, folders[0]]
+			}
+
+			keymapName = await vscode.window.showQuickPick(folders).then((selection) => {
+				if (!selection) return null
+
+				return selection
+			})
 		}
-
-		keymapName = await vscode.window.showQuickPick(folders).then((selection) => {
-			if (!selection) return null
-
-			return selection
-		})
 	}
 
 	return [boardName, keymapName]
@@ -166,9 +172,22 @@ async function activate(context) {
 
 		let extraArgs = await getExtraArgs("compileExtra")
 
-		if (boardName === "" || keymapName === "") {
-			vscode.window.showErrorMessage("Could not find keymap. Open file in keymap directory.")
-			return
+		if (vscode.workspace.getConfiguration("qmkActionButton").get("unknownParamBehavior") === "Ask") {
+			if (boardName === "" || keymapName === "") {
+				vscode.window.showErrorMessage("Could not find keymap. Open file in keymap directory.")
+				return
+			}
+		}
+
+		let board = ""
+		let keymap = ""
+
+		if (boardName !== "") {
+			board = " -kb " + boardName
+		}
+
+		if (keymapName !== "") {
+			keymap = " -km " + keymapName
 		}
 
 		let terminal = vscode.window.terminals.find((t) => t.name === "QMK Terminal")
@@ -176,8 +195,8 @@ async function activate(context) {
 		if (!terminal) {
 			terminal = vscode.window.createTerminal("QMK Terminal")
 		}
-
-		terminal.sendText(`qmk compile -kb ${boardName} -km ${keymapName}${extraArgs !== "" ? " " + extraArgs : ""}`, getRunType())
+		
+		terminal.sendText(`qmk compile${board}${keymap}${extraArgs !== "" ? " " + extraArgs : ""}`, getRunType())
 
 		terminal.show()
 	})
@@ -205,9 +224,22 @@ async function activate(context) {
 			}
 		}
 
-		if (boardName === "" || keymapName === "") {
-			vscode.window.showErrorMessage("Could not find keymap. Open file in keymap directory.")
-			return
+		if (vscode.workspace.getConfiguration("qmkActionButton").get("unknownParamBehavior") === "Ask") {
+			if (boardName === "" || keymapName === "") {
+				vscode.window.showErrorMessage("Could not find keymap. Open file in keymap directory.")
+				return
+			}
+		}
+
+		let board = ""
+		let keymap = ""
+
+		if (boardName !== "") {
+			board = " -kb " + boardName
+		}
+
+		if (keymapName !== "") {
+			keymap = " -km " + keymapName
 		}
 
 		let terminal = vscode.window.terminals.find((t) => t.name === "QMK Terminal")
@@ -216,7 +248,7 @@ async function activate(context) {
 			terminal = vscode.window.createTerminal("QMK Terminal")
 		}
 
-		terminal.sendText(`qmk flash -kb ${boardName} -km ${keymapName}${extraArgs !== "" ? " " + extraArgs : ""}`, getRunType())
+		terminal.sendText(`qmk flash${board}${keymap}${extraArgs !== "" ? " " + extraArgs : ""}`, getRunType())
 
 		terminal.show()
 	})
