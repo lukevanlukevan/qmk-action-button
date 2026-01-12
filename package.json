@@ -54,6 +54,15 @@
 						"type": "string",
 						"default": "",
 						"markdownDescription": "Command to append to flash command when flashing split board. Use {side} for side of split board.\n\nExample: `-bl avrdude-split-{side}`"
+					},
+					"qmkActionButton.unknownParamBehavior": {
+						"type": "string",
+						"enum": [
+							"Ask",
+							"Default"
+						],
+						"default": "Ask",
+						"markdownDescription": "Ask: If the keyboard is unknown, don't execute the command. If the keymap is unknown, show a selection.\n\nDefault: If the keyboard/keymap can't be inferred from the path, leave the parameters to be autofilled by the QMK CLI user options."
 					}
 				}
 			}
