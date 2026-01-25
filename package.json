@@ -54,6 +54,11 @@
 						"type": "string",
 						"default": "",
 						"markdownDescription": "Command to append to flash command when flashing split board. Use {side} for side of split board.\n\nExample: `-bl avrdude-split-{side}`"
+					},
+					"qmkActionButton.console": {
+						"type": "boolean",
+						"default": false,
+						"markdownDescription": "Show a button to open the QMK console."
 					}
 				}
 			}
@@ -78,6 +83,10 @@
 			{
 				"command": "qmk-action-button.columnKeymap",
 				"title": "QMK Keymap to Columns"
+			},
+			{
+				"command": "qmk-action-button.console",
+				"title": "QMK Console"
 			}
 		],
 		"menus": {
