@@ -216,7 +216,24 @@ async function activate(context) {
 			terminal = vscode.window.createTerminal("QMK Terminal")
 		}
 
-		terminal.sendText(`qmk flash -kb ${boardName} -km ${keymapName}${extraArgs !== "" ? " " + extraArgs : ""}`, getRunType())
+		terminal.sendText(`qmk flash -kb ${boardName} -km ${keymapName}${extraArgs !== "" ? " " + extraArgs : ""}`, true)
+
+		terminal.show()
+	})
+
+	let consoleCommand = vscode.commands.registerCommand("qmk-action-button.console", async function () {
+		let activeEditor = vscode.window.activeTextEditor
+		if (!activeEditor) {
+			return
+		}
+
+		let terminal = vscode.window.terminals.find((t) => t.name === "QMK Terminal")
+
+		if (!terminal) {
+			terminal = vscode.window.createTerminal("QMK Terminal")
+		}
+
+		terminal.sendText(`qmk console`, getRunType())
 
 		terminal.show()
 	})
@@ -228,6 +245,9 @@ async function activate(context) {
 		if (s.get("showSplit") === true) {
 			commandList.push("QMK Flash - Left")
 			commandList.push("QMK Flash - Right")
+		}
+		if (s.get("console") === true) {
+			commandList.push("QMK Console")
 		}
 
 		vscode.window.showQuickPick(commandList).then(async (selection) => {
@@ -246,11 +266,14 @@ async function activate(context) {
 				case "QMK Flash - Right":
 					await vscode.commands.executeCommand("qmk-action-button.flash", "right")
 					break
+				case "QMK Console":
+					await vscode.commands.executeCommand("qmk-action-button.console")
+					break
 			}
 		})
 	})
 
-	context.subscriptions.push(compileCommand, flashCommand, menuCommand)
+	context.subscriptions.push(compileCommand, flashCommand, menuCommand, consoleCommand)
 }
 
 function deactivate() {}
